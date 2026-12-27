@@ -31,13 +31,13 @@ textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12
 details{background:var(--card);border-radius:12px;padding:8px 14px;margin:8px 0;font-size:15px}summary{cursor:pointer;min-height:30px}
 .push{margin-top:auto}
 @media (prefers-reduced-motion:no-preference){.in-anim{animation:a .22s ease-out}@keyframes a{from{opacity:0;transform:translateY(8px)}}}
-</style><link rel="stylesheet" href="winter.css?v=296e51e0"></head><body><main id="app" aria-live="polite"></main>
-<script src="config.js?v=296e51e0"></script><script src="core.js?v=296e51e0"></script><script src="winter.js?v=296e51e0"></script><script src="icons.js?v=296e51e0"></script><script src="card.js?v=296e51e0"></script><script>
+</style><link rel="stylesheet" href="winter.css?v=a4a9e857"></head><body><main id="app" aria-live="polite"><section style="margin:auto;text-align:center"><h1>امشب چی ببینم؟</h1><p class="dim">یک لحظه… فیلم‌ها در راه‌اند.</p></section></main>
+<script src="config.js?v=a4a9e857"></script><script src="core.js?v=a4a9e857"></script><script src="winter.js?v=a4a9e857"></script><script src="icons.js?v=a4a9e857"></script><script src="card.js?v=a4a9e857"></script><script>
 'use strict';
 const $ = s => document.querySelector(s), app = $('#app'), fa = x => String(x).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const TEST = new URLSearchParams(location.search).has('test'), KEY = 'mv-study-1' + (TEST ? '-test' : '');
-let LETTER = '', D, S = {step: 'intro', i: 0, queue: []};
+let LETTER = '', greeted = false, D, S = {step: 'intro', i: 0, queue: []};
 try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch (e) {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -100,7 +100,7 @@ const V = {
 <label class="ck"><input type="checkbox" id="c1"><span>متن بالا را خواندم و دوست دارم شرکت کنم.</span></label>
 <label class="ck"><input type="checkbox" id="c2"><span>جواب‌هایم بعداً برای بهتر کردن همین سیستم هم، حتی اگر تجاری شود، استفاده شود. <span class="dim">(اختیاری)</span></span></label>
 <p class="warn" id="err" hidden>به سرور وصل نشد. لطفاً دوباره امتحان کنید.</p><button class="go" id="g" disabled>شروع</button>`, () => {
-      Winter.scene({tiles: wallTiles(), top: $('.hero'), bed: $('#gate')}); $('#cta').onclick = () => $('#steps').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); if (LETTER) Mail.show(LETTER, {terms: () => $('#cond').scrollIntoView(), done: () => { const c = $('#cta'); c && c.focus({preventScroll: true}); }});
+      Winter.scene({tiles: wallTiles(), top: $('.hero'), bed: $('#gate')}); $('#cta').onclick = () => $('#steps').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); greet();
       $('#c1').onchange = e => $('#g').disabled = !e.target.checked;
       $('#g').onclick = async () => { $('#g').disabled = true; $('#g').textContent = 'یک لحظه…'; $('#err').hidden = true; try { const r = await post('/api/start', {test: TEST, productConsent: $('#c2').checked}); S = {step: 'about', i: 0, queue: [], pid: r.pid, form: r.form, r: [], f: [], b: [], about: {genres: []}}; keep(); render(); } catch (e) { $('#err').hidden = false; $('#g').disabled = false; $('#g').textContent = 'شروع'; } };
     });
@@ -179,7 +179,7 @@ ${Winter.man(4)}<p>تمام شد! خیلی ممنون که کمک کردید. ک
       Winter.scene({tiles: wallTiles(), top: $('.letter'), bed: $('.letter')});
       bindMood(keep); $('#re').onclick = render;
       all('.want', b => b.onclick = () => { const m = b.dataset.m; S.want[m] = !S.want[m]; b.classList.toggle('on', S.want[m]); b.setAttribute('aria-pressed', S.want[m]); b.textContent = S.want[m] ? 'در لیست من' : 'می‌خواهم ببینم'; push('reward'); });
-      if ($('#rs')) $('#rs').onclick = async () => { await flush(); if (S.queue.length) return; S = {step: 'intro', i: 0, queue: []}; keep(); render(); };
+      if ($('#rs')) $('#rs').onclick = async () => { await flush(); if (S.queue.length) return; S = {step: 'intro', i: 0, queue: []}; greeted = false; keep(); render(); };
     });
   }
 };
@@ -199,5 +199,9 @@ function finishTaste() {
   const m = a => a.map(x => D.films[x].m); save('lists', {n: p.n, version: D.version, personal: m(S.L.personal), popular: m(S.L.popular), one: S.one, order: m(S.union)}); go('blindIntro');
 }
 const render = () => V[S.step]();
-Promise.all([fetch('model.json?v=296e51e0').then(r => r.json()), fetch('letter.txt?v=296e51e0').then(r => r.ok ? r.text() : '').catch(() => '')]).then(([d, l]) => { LETTER = l; D = Core.load(d); render(); }).catch(() => { app.innerHTML = '<p>صفحه بارگذاری نشد. لطفاً دوباره بازش کنید.</p>'; });
+// the letter needs no model, so it opens at once while the model is still on its way; once per visit to the first page
+function greet() { if (greeted || !LETTER) return; greeted = true; Mail.show(LETTER, {terms: () => { const c = $('#cond'); c && c.scrollIntoView(); }, done: () => { const c = $('#cta'); c && c.focus({preventScroll: true}); }}); }
+const again = (f, n) => f().catch(e => { if (!n) throw e; return new Promise(r => setTimeout(r, 1500)).then(() => again(f, n - 1)); });
+const letter = fetch('letter.txt?v=a4a9e857').then(r => r.ok ? r.text() : '').catch(() => '').then(l => { LETTER = l; if (S.step === 'intro') greet(); });
+Promise.all([again(() => fetch('model.json?v=a4a9e857').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), 2), Promise.race([letter, new Promise(r => setTimeout(r, 4000))])]).then(([d]) => { D = Core.load(d); render(); }).catch(() => { app.innerHTML = '<p>صفحه بارگذاری نشد. لطفاً دوباره بازش کنید.</p>'; });
 </script></body></html>
