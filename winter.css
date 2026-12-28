@@ -74,3 +74,39 @@ main.ask{text-align:center}main.ask .in-anim{margin:auto 0;padding:10px 0 60px}.
 #mail{place-items:safe center}
 @media (max-width:699px){#mail .st0{margin-top:calc(27vw + 62px)}}
 @media (max-width:699px) and (max-height:640px){#mail .tx{padding:4% 8% 5%}#mail .tx p{line-height:1.5;margin-bottom:.55em}#mail .tx a{padding:0}}
+/* parts and sub-parts */
+.wh{display:grid;line-height:1.5}.wh b{color:var(--ink);font-size:15px}.wh span{font-size:13.5px}.track u{position:absolute;bottom:-3px;width:3px;height:12px;border-radius:3px;background:#a9bfdb}
+/* first page */
+.gate label{font-weight:700}input:not([type=checkbox]){width:100%;font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:99px;padding:8px 18px;min-height:48px;background:#fff;margin:6px 0;text-align:center}.gate .go{margin:6px 0 8px}.hero .lead{margin-bottom:62px}
+.data h2{font-size:29px;font-weight:800}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.stats div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;color:var(--dim);font-size:15px}.stats b{display:block;color:var(--blue);font-size:24px;line-height:1.4}
+main a{color:#1f5fb8;font-weight:700;text-underline-offset:4px}.thx{text-align:center;margin:22px 0 0}
+.how ol{padding-inline-start:22px;margin:4px 0 12px}.how h2{font-size:27px}.how p{margin-bottom:10px}.fine{font-size:13.5px;margin-top:10px}.mini{display:flex;gap:10px;font-size:13.5px;color:var(--dim);cursor:pointer;border-top:1px solid var(--soft);padding-top:10px}.mini input{width:20px;height:20px;flex:none;margin-top:2px}
+/* last page: films side by side, two columns on a phone */
+.recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;margin:18px 0 8px;align-items:start}.recs .rec{margin:0;border-radius:14px}.recs .cap{margin-top:0}.recs .rec .poster{min-height:118px;border-radius:14px 14px 0 0}.recs .rec .poster div{padding:8px 10px;margin-top:44px}.recs .rec .poster b{font-size:15.5px}.recs .rec .poster span{font-size:12.5px;display:block;line-height:1.4}
+.recs .in{padding:6px 10px 10px}.recs .in p{font-size:14px;line-height:1.6;margin:2px 0 6px}.recs .in p.dim{font-size:13px}.recs details{padding:0;margin:0 0 6px;font-size:14px}.recs summary{color:var(--blue);font-weight:700}.recs .want{min-height:44px;padding:4px 8px;font-size:15px}
+.mybar{position:sticky;bottom:10px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 20px 7px 7px;box-shadow:0 8px 26px rgba(40,70,120,.2);font-size:14px;line-height:1.5;margin:14px 0}.mybar .go{width:auto;flex:none;margin:0;min-height:46px;font-size:16px;padding:6px 18px}
+.fold{padding:10px 16px;border-radius:16px;font-size:16px;border:1px solid var(--line)}.fold h2{display:inline;font-size:19px}.fold summary{padding:4px 0}
+.full .letter{margin:26px 0 92px}.full .letter h1{font-size:clamp(25px,6.6vw,38px);margin:4px 0}.bye{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}.bye .man{width:84px;height:99px;margin:0;flex:none}
+dialog{border:0;border-radius:22px;padding:20px;width:min(420px,calc(100vw - 28px));color:var(--ink);box-shadow:0 20px 60px rgba(10,25,60,.4)}dialog::backdrop{background:rgba(10,20,45,.55)}dialog h2{margin-top:0}
+.cmp .l li{padding:6px 14px}
+@media (min-width:900px){
+main.mid{max-width:960px}.cmp{display:grid;grid-template-columns:1fr 1.15fr;gap:36px;align-items:start}
+main.full{max-width:1180px}.recs{grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 14px}.full .letter{max-width:720px;width:100%;margin-inline:auto}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start}.mybar{max-width:640px;width:100%;margin-inline:auto}.again{max-width:640px;width:100%;margin-inline:auto}
+main.home{max-width:980px}.home .hero{max-width:460px;width:100%;margin-inline:auto}.home .duo{gap:48px}
+}
+.wh{text-align:start}.how ol{list-style-type:persian}.how p,.how li{line-height:1.65}.how.qbox{margin-top:48px;padding-top:22px}.how .go{margin-top:6px}.mini{line-height:1.55}
+.night .wh b{color:#fff}.in-anim>.man{width:120px;height:141px}.cmp .l li{padding:4px 14px;font-size:16px}
+/* the character and the start button on the letter */
+.arm{transform-box:fill-box;transform-origin:50% 100%}.in-anim>.man{width:104px;height:111px}.bye .man{width:88px;height:94px}
+#mail .tx{padding-bottom:0}#mail .play{display:grid;justify-items:center;padding:0 16px 20px}#mail .play .mate{width:104px;height:111px;margin:0}#mail .play .go{width:min(260px,100%);margin:0;font-size:20px;transform:none}
+#mail .gift b{right:0;left:0;text-align:center;top:8%;font-size:max(18px,5.6cqw)}#mail.done{overflow:hidden auto}
+.sball{position:fixed;width:26px;height:26px;z-index:12;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(50,80,130,.35))}.sball svg{display:block;width:100%;height:100%}
+.splat{position:fixed;z-index:11;pointer-events:none}.splat i{position:absolute;width:9px;height:9px;margin:-4px;background:#fff;box-shadow:0 0 0 1px #bed8f3;animation:sp .6s ease-out both}@keyframes sp{from{transform:rotate(var(--a))}to{transform:rotate(var(--a)) translateX(var(--d)) scale(.3);opacity:0}}
+.lnk{all:unset;cursor:pointer;color:#1f5fb8;font-weight:700;text-decoration:underline;text-underline-offset:4px}.lnk:focus-visible{outline:2px solid #2a6fdb;outline-offset:3px}
+.how.qbox{margin-top:56px;margin-bottom:96px;box-shadow:0 14px 40px rgba(0,0,0,.4)}.how label{font-weight:700}.how .mini{font-weight:400}
+@media (min-width:700px){#mail .st0{margin-top:132px}#mail.done{padding-bottom:10px}#mail .tx{padding-top:4%}#mail .play{padding-bottom:14px}}
+#mail .play p{margin:9px 0 0;font-size:13px;color:#73726c}
+@media (max-width:699px){#mail .tx p{font-size:15px;line-height:1.6;margin-bottom:.55em}#mail .play .mate{width:84px;height:90px}#mail .play{padding-bottom:12px}#mail .play .go{min-height:50px}#mail .tx a{padding:0}}
+@media (max-width:699px){#mail .tx{padding-top:14px}#mail .tx p{line-height:1.55}#mail .play .mate{width:72px;height:77px}#mail .play p{margin-top:6px}}
+@media (min-width:700px){#mail .tx{padding:2.5% 9% 0}#mail .tx p{line-height:1.6;margin-bottom:.45em}#mail .play .mate{width:66px;height:70px;margin-top:-52px}#mail .play .go{min-height:48px}#mail .play p{margin-top:6px}#mail .play{padding-bottom:10px}}

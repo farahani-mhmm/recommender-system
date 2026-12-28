@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>امشب چی ببینم؟</title><link rel="icon" href="data:,"><meta name="robots" content="noindex"><meta name="description" content="به چند فیلم نمره بدهید و ده فیلم برای خودتان بگیرید."><meta property="og:title" content="امشب چی ببینم؟"><meta property="og:description" content="به چند فیلم نمره بدهید و ده فیلم برای خودتان بگیرید.">
+<title>امشب چی ببینم؟</title><link rel="icon" href="data:,"><meta name="robots" content="noindex"><meta name="description" content="به چند تا فیلم نمره بدین و ده تا فیلم مخصوص خودتون بگیرین."><meta property="og:title" content="امشب چی ببینم؟"><meta property="og:description" content="به چند تا فیلم نمره بدین و ده تا فیلم مخصوص خودتون بگیرین.">
 <style>
 :root{--bg:#e9eef0;--ink:#14211f;--dim:#52625f;--card:#fff;--line:#c9d3d4;--go:#c93a22;--soft:#dde5e6}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -31,8 +31,8 @@ textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12
 details{background:var(--card);border-radius:12px;padding:8px 14px;margin:8px 0;font-size:15px}summary{cursor:pointer;min-height:30px}
 .push{margin-top:auto}
 @media (prefers-reduced-motion:no-preference){.in-anim{animation:a .22s ease-out}@keyframes a{from{opacity:0;transform:translateY(8px)}}}
-</style><link rel="stylesheet" href="winter.css?v=a4a9e857"></head><body><main id="app" aria-live="polite"><section style="margin:auto;text-align:center"><h1>امشب چی ببینم؟</h1><p class="dim">یک لحظه… فیلم‌ها در راه‌اند.</p></section></main>
-<script src="config.js?v=a4a9e857"></script><script src="core.js?v=a4a9e857"></script><script src="winter.js?v=a4a9e857"></script><script src="icons.js?v=a4a9e857"></script><script src="card.js?v=a4a9e857"></script><script>
+</style><link rel="stylesheet" href="winter.css?v=3ca1395c"></head><body><main id="app" aria-live="polite"><section style="margin:auto;text-align:center"><h1>امشب چی ببینم؟</h1><p class="dim">یه لحظه… فیلم‌ها تو راهن.</p></section></main>
+<script src="config.js?v=3ca1395c"></script><script src="core.js?v=3ca1395c"></script><script src="winter.js?v=3ca1395c"></script><script src="icons.js?v=3ca1395c"></script><script src="card.js?v=3ca1395c"></script><script>
 'use strict';
 const $ = s => document.querySelector(s), app = $('#app'), fa = x => String(x).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -71,46 +71,65 @@ const poster = (title, sub, id, top) => `<div class="cap" ${top ? 'data-bed="s"'
 const wallTiles = () => { const used = new Set(D.pool.concat(D.seed.map(x => x.i))); return D.films.map((f, i) => i).filter(i => !used.has(i) && D.films[i].t.length < 22).sort((a, b) => D.films[a].r - D.films[b].r).slice(0, 84).map(i => `<div class="t">${art(D.films[i].m)}<b>${esc(D.films[i].t)}</b></div>`); };
 const nums = (n, v) => `<div class="nums" role="group" aria-label="نمره">${Array.from({length: n}, (_, i) => `<button data-v="${i + 1}" class="${v === i + 1 ? 'on' : ''}" aria-pressed="${v === i + 1}">${fa(i + 1)}</button>`).join('')}</div>`;
 const ends = (lo, hi) => `<div class="ends"><span dir="rtl">${lo}</span><span dir="rtl">${hi}</span></div>`;
-const PART = {about: 1, taste: 1, blind: 2, compare: 2, fame: 3, mood: 4, reward: 4};
+const PARTS = ['سلیقه‌ی شما', 'پیشنهادها', 'کارگردان‌ها', 'فیلم‌های امشب'];
+// step: [part, sub-part, sub-parts in that part, name, what is counted]
+const SUB = {about: [1, 1, 2, 'درباره‌ی شما', 'سؤال'], taste: [1, 2, 2, 'نمره به فیلم‌ها', 'فیلم'], blindIntro: [2, 1, 2, 'فیلم به فیلم', ''], blind: [2, 1, 2, 'فیلم به فیلم', 'فیلم'], compare: [2, 2, 2, 'مقایسه‌ی دو لیست', 'سؤال'], fameIntro: [3, 1, 1, 'کی معروف‌تره؟', ''], fame: [3, 1, 1, 'کی معروف‌تره؟', 'کارگردان'], mood: [4, 1, 2, 'حال‌وهوای امشب', 'سؤال'], reward: [4, 2, 2, 'ده فیلم شما', '']};
+const COUNT = {about: () => 4, taste: () => D.seed.length, blind: () => S.union.length, compare: () => 3, fame: () => D.dirA.length, mood: () => 4};
+function where() {
+  const u = SUB[S.step]; if (!u) return null;
+  const n = COUNT[S.step] ? COUNT[S.step]() : 0, i = S.i, un = S.union ? S.union.length : 20;
+  const f = {about: () => i / 34, taste: () => (4 + i) / 34, blindIntro: () => 0, blind: () => i / (un + 3), compare: () => (un + i) / (un + 3), fameIntro: () => 0, fame: () => i / n, mood: () => i / 5, reward: () => 1}[S.step]();
+  return {p: (u[0] - 1 + f) / 4, html: `<div class="wh"><b>بخش ${fa(u[0])} از ۴: ${PARTS[u[0] - 1]}</b><span>${u[2] > 1 ? `قسمت ${fa(u[1])} از ${fa(u[2])}: ` : ''}${u[3]}${n ? `، ${u[4]} ${fa(i + 1)} از ${fa(n)}` : ''}</span></div>`};
+}
 function show(html, on, part) {
   app.className = '';
   const back = part && part.back ? `<button class="plain" id="back">برگشت</button>` : '';
-  const tr = part && Winter.track((part.at - 1) / Math.max(1, part.of - 1));
-  app.innerHTML = `<div class="hd">${part ? `<span>مرحله‌ی ${fa(PART[S.step])} از ۴</span><span>${fa(part.at)} از ${fa(part.of)}</span>` : ''}${TEST ? '<span>آزمایشی</span>' : ''}<span class="sp"></span>${back}${Winter.btn()}</div>${tr ? tr.html : ''}<div class="in-anim">${html}</div>`;
+  const at = where(), tr = at && Winter.track(at.p);
+  app.innerHTML = `<div class="hd">${at ? at.html : ''}${TEST ? '<span>آزمایشی</span>' : ''}<span class="sp"></span>${back}${Winter.btn()}</div>${tr ? tr.html : ''}<div class="in-anim">${html}</div>`;
   $('#snow').onclick = e => e.currentTarget.setAttribute('aria-pressed', Winter.toggle()); if (tr) tr.go();
   Winter.scene(); const bd = $('[data-bed]'); if (bd) Winter.bed(bd, bd.dataset.bed === 's');
   scrollTo(0, 0); t0 = Date.now(); on && on(); if ($('#back')) $('#back').onclick = part.back;
 }
 // one question in the middle of the screen, with progress dots
-function ask(kicker, Q, i, step, on, art) {
+function ask(Q, i, step, on, art) {
   const [q, o] = Q[i];
-  show(`${art || ''}<p class="kick">${kicker}</p><div class="dots" role="img" aria-label="سؤال ${fa(i + 1)} از ${fa(Q.length)}">${Q.map((_, k) => `<i class="${k < i ? 'was' : k === i ? 'now' : ''}"></i>`).join('')}</div><h2 class="big">${q}</h2>${o.sub ? `<p class="dim">${o.sub}</p>` : ''}<div class="qbox" data-bed="l">${o.html}</div>${i ? '<button class="plain" id="pv">سؤال قبلی</button>' : ''}`, () => { on(); if (i) $('#pv').onclick = () => go(step, i - 1); });
+  show(`${art || ''}<div class="dots" role="img" aria-label="سؤال ${fa(i + 1)} از ${fa(Q.length)}">${Q.map((_, k) => `<i class="${k < i ? 'was' : k === i ? 'now' : ''}"></i>`).join('')}</div><h2 class="big">${q}</h2>${o.sub ? `<p class="dim">${o.sub}</p>` : ''}<div class="qbox" data-bed="l">${o.html}</div>${i ? '<button class="plain" id="pv">سؤال قبلی</button>' : ''}`, () => { on(); if (i) $('#pv').onclick = () => go(step, i - 1); });
   app.className = 'ask';
 }
+const big = n => fa(n.toLocaleString('en')).replace(/,/g, '٬');
+const NAME = () => S.name ? esc(S.name) + ' عزیز، ' : '';
+const DS = '<a href="https://grouplens.org/datasets/movielens/32m/" target="_blank" rel="noopener"><bdi>MovieLens 32M Dataset</bdi></a>', UNI = '<bdi>Minnesota</bdi> آمریکا';
 const all = (s, f) => document.querySelectorAll(s).forEach(f);
 const go = (step, i = 0) => { S.step = step; S.i = i; keep(); render(); };
 
 const V = {
   intro() {
-    show(`<section class="hero"><h1>امشب چی ببینم؟</h1><p class="lead">به چند فیلم نمره بدهید و ده فیلم برای خودتان بگیرید.</p><div class="gate" id="gate"><p>حدود ۱۵ دقیقه، بدون اسم و ایمیل</p><button class="go" id="cta">شروع کنیم</button></div><p class="hint">گلوله‌ی برفی را بغلتانید</p>${Winter.man(4)}</section>
-<section class="steps" id="steps"><h2>سه قدم تا ده فیلم</h2><div class="panel">${Icon.tile('clap', '#1f6fd0', 'a')}${Icon.tile('corn', '#d23a4e', 'b')}${Icon.tile('reel', '#2a9d68', 'c')}<ol><li class="pill">${Icon.dot('star', '#f5b81c')}به فیلم‌ها نمره بدهید</li><li class="pill">${Icon.dot('cards', '#3f86f5')}پیشنهادها را بسنجید</li><li class="pill">${Icon.dot('letter', '#ec5a9c')}ده فیلم خودتان را بگیرید</li></ol></div></section>
-<h2 id="cond">قبل از شروع</h2><p>سلام! ممنون که وقت می‌گذارید. من محمد فراهانی هستم و این صفحه بخشی از پایان‌نامه‌ی ارشدم در دانشگاه آزاد قزوین است. موضوعش سیستم‌هایی است که به آدم‌ها فیلم پیشنهاد می‌دهند.</p>
-<p>به چند فیلم نمره می‌دهید، نظرتان را درباره‌ی چند پیشنهاد می‌گویید و آخر کار <b>ده فیلم برای خودتان</b> می‌گیرید، با توضیح اینکه چرا این‌ها انتخاب شده‌اند. حدود ۱۵ دقیقه طول می‌کشد.</p>
-<ul><li>اسم، ایمیل و شماره تلفن لازم نیست. جواب‌ها با یک کد خودکار ذخیره می‌شود.</li><li>نتیجه‌ها به صورت کلی گزارش می‌شود، نه نفر به نفر.</li><li>هر جا نخواستید ادامه بدهید، راحت کنار بگذارید. جواب‌های هر مرحله همان موقع ذخیره می‌شود؛ اگر خواستید پاک شود، کدتان را به من بدهید.</li><li>جواب درست و غلط نداریم. لطفاً چیزی را سرچ نکنید و از کسی هم نپرسید.</li></ul>
-<label class="ck"><input type="checkbox" id="c1"><span>متن بالا را خواندم و دوست دارم شرکت کنم.</span></label>
-<label class="ck"><input type="checkbox" id="c2"><span>جواب‌هایم بعداً برای بهتر کردن همین سیستم هم، حتی اگر تجاری شود، استفاده شود. <span class="dim">(اختیاری)</span></span></label>
-<p class="warn" id="err" hidden>به سرور وصل نشد. لطفاً دوباره امتحان کنید.</p><button class="go" id="g" disabled>شروع</button>`, () => {
-      Winter.scene({tiles: wallTiles(), top: $('.hero'), bed: $('#gate')}); $('#cta').onclick = () => $('#steps').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); greet();
-      $('#c1').onchange = e => $('#g').disabled = !e.target.checked;
-      $('#g').onclick = async () => { $('#g').disabled = true; $('#g').textContent = 'یک لحظه…'; $('#err').hidden = true; try { const r = await post('/api/start', {test: TEST, productConsent: $('#c2').checked}); S = {step: 'about', i: 0, queue: [], pid: r.pid, form: r.form, r: [], f: [], b: [], about: {genres: []}}; keep(); render(); } catch (e) { $('#err').hidden = false; $('#g').disabled = false; $('#g').textContent = 'شروع'; } };
+    show(`<section class="hero"><h1>امشب چی ببینم؟</h1><p class="lead">خوش اومدین! به چند تا فیلم نمره بدین و ده تا فیلم مخصوص خودتون بگیرین.</p><div class="gate" id="gate"><button class="go" id="cta">شروع</button><p class="dim">۴ بخش کوتاه، حدود ۱۵ دقیقه</p></div><p class="hint">گلوله‌ی برفی رو بغلتونین</p>${Mail.mate()}</section>
+<div class="duo"><section class="steps" id="steps"><h2>چهار قدم تا ده فیلم</h2><div class="panel">${Icon.tile('clap', '#1f6fd0', 'a')}${Icon.tile('corn', '#d23a4e', 'b')}${Icon.tile('reel', '#2a9d68', 'c')}<ol><li class="pill">${Icon.dot('star', '#f5b81c')}به فیلم‌ها نمره بدین</li><li class="pill">${Icon.dot('cards', '#3f86f5')}پیشنهادها رو بسنجین</li><li class="pill">${Icon.dot('clap', '#25b865')}بگین کدوم کارگردان معروفه</li><li class="pill">${Icon.dot('letter', '#ec5a9c')}ده فیلم خودتون رو بگیرین</li></ol></div></section>
+<section class="data"><h2>پشت این پیشنهادها چیه؟</h2><div class="stats"><div><b>۳۲ میلیون</b>نمره‌ی واقعی</div><div><b>${big(87585)}</b>فیلم</div><div><b>${big(200948)}</b>بیننده</div><div><b>۱۹</b>ژانر</div></div><p>همه‌ش از ${DS} میاد: یکی از غنی‌ترین دیتاست‌های فیلم دنیا، ساخته‌ی گروه <bdi>GroupLens</bdi> توی دانشگاه ${UNI}. از فیلم‌های سال ۱۸۷۴ تا ۲۰۲۳ توش هست؛ از درام و کمدی تا وسترن و مستند.</p></section></div>
+<p class="dim thx">تم برفی و زمستونی این صفحه از <bdi>Claude Code</bdi> عزیز گرفته شده.</p>`, () => {
+      app.className = 'home';
+      Winter.scene({tiles: wallTiles(), top: $('.hero'), bed: $('#gate')}); greet();
+      $('#cta').onclick = () => go('how');
     });
+  },
+  how() {
+    show(`<div class="qbox how" id="gate"><h2>خوش اومدین!</h2><label for="nm">اسم‌تون چیه؟ <span class="dim">(اختیاری)</span></label><input id="nm" maxlength="25" autocomplete="given-name" placeholder="مثلاً محمد" value="${esc(S.name || '')}"><p>قراره ده تا فیلم خوب برای امشب‌تون پیدا کنیم:</p><ol><li>شما به چند تا فیلم نمره می‌دین.</li><li>سیستم می‌گرده ببینه آدم‌های هم‌سلیقه‌ی شما دیگه چی دوست داشتن.</li><li>حال‌وهوای امشب‌تون رو می‌پرسه و ده تا فیلم پیشنهاد می‌ده.</li></ol><p>سلیقه‌ی آدم‌ها رو از ۳۲ میلیون نمره‌ی واقعی توی ${DS} یاد گرفته. این دیتا رو دانشگاه ${UNI} جمع کرده.</p><p class="warn" id="err" hidden>به سرور وصل نشد. لطفاً دوباره امتحان کنین.</p><button class="go" id="g">بریم سراغ فیلم‌ها</button><p class="dim fine">با این دکمه قبول می‌کنین جواب‌هاتون بدون اسم و ایمیل برای پایان‌نامه ذخیره بشه. <button class="lnk" id="tr">شرایط</button></p><label class="mini"><input type="checkbox" id="c2"><span>جواب‌هام برای بهتر شدن خود سیستم هم استفاده بشه، حتی اگه تجاری شد (اختیاری)</span></label></div>`, () => {
+      Winter.scene({tiles: wallTiles(), top: $('#gate'), bed: $('#gate')});
+      const l = $('#g').textContent, nm = () => { S.name = $('#nm').value.replace(/[^\p{L}\p{M}\u200c ]/gu, '').trim(); keep(); };
+      $('#tr').onclick = () => { nm(); go('terms'); };
+      $('#g').onclick = async () => { nm(); $('#g').disabled = true; $('#g').textContent = 'یه لحظه…'; $('#err').hidden = true; try { const r = await post('/api/start', {test: TEST, productConsent: $('#c2').checked}); S = {step: 'about', i: 0, queue: [], name: S.name, pid: r.pid, form: r.form, r: [], f: [], b: [], about: {genres: []}}; keep(); render(); } catch (e) { $('#err').hidden = false; $('#g').disabled = false; $('#g').textContent = l; } };
+    });
+  },
+  terms() {
+    show(`<div class="qbox" data-bed="l"><h2>شرایط</h2><ul><li>این صفحه بخشی از یه پایان‌نامه‌ی ارشد درباره‌ی سیستم‌های پیشنهاد فیلمه و حدود ۱۵ دقیقه وقت می‌گیره.</li><li>جواب‌ها با یه کد خودکار ذخیره می‌شن، نه با اسم و ایمیل. اسم‌تون فقط توی مرورگر خودتون می‌مونه.</li><li>اگه بخواین لیست فیلم‌هاتون ایمیل بشه، ایمیل‌تون فقط برای همون کار استفاده می‌شه و کنار جواب‌ها ذخیره نمی‌شه.</li><li>نتیجه‌ها کلی گزارش می‌شن، نه نفر به نفر.</li><li>هر وقت خواستین می‌تونین ادامه ندین. جواب‌های هر بخش همون موقع ذخیره می‌شه؛ اگه خواستین پاک بشه، کد آخر کار رو برامون بفرستین.</li><li>جواب درست و غلط نداریم. لطفاً چیزی رو سرچ نکنین و از کسی هم نپرسین.</li></ul><button class="go" id="g">شروع</button></div>`, () => $('#g').onclick = () => go('how'));
   },
   about() {
     const A = S.about, i = S.i, G = ['درام', 'کمدی', 'اکشن', 'هیجانی', 'علمی‌تخیلی و فانتزی', 'ترسناک', 'عاشقانه', 'انیمیشن', 'مستند'];
     const one = (k, o) => ({k, html: `<div class="chips">${o.map(x => `<button data-o="${x}" class="${A[k] === x ? 'on' : ''}">${x}</button>`).join('')}</div>`});
-    const Q = [['چند سالتان است؟', one('age', ['زیر ۲۵', '۲۵ تا ۳۴', '۳۵ تا ۴۴', '۴۵ به بالا'])], ['معمولاً در ماه چند تا فیلم می‌بینید؟', one('month', ['کمتر از ۲', '۲ تا ۴', '۵ تا ۱۰', 'بیشتر از ۱۰'])],
-      ['چقدر اهل سینما هستید؟', {html: `<div id="lv">${nums(5, A.love)}</div>${ends('خیلی کم', 'خیلی زیاد')}`}], ['بیشتر چه ژانرهایی دوست دارید؟', {sub: 'حداکثر سه تا', html: `<div class="chips multi" id="gn">${G.map(x => `<button data-o="${x}" aria-pressed="${A.genres.includes(x)}" class="${A.genres.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div><button class="go" id="g">برویم سراغ فیلم‌ها</button>`}]];
-    ask('کمی درباره‌ی خودتان', Q, i, 'about', () => {
+    const Q = [['چند سال‌تونه؟', one('age', ['زیر ۲۵', '۲۵ تا ۳۴', '۳۵ تا ۴۴', '۴۵ به بالا'])], ['معمولاً توی ماه چند تا فیلم می‌بینین؟', one('month', ['کمتر از ۲', '۲ تا ۴', '۵ تا ۱۰', 'بیشتر از ۱۰'])],
+      ['چقدر اهل سینمایین؟', {html: `<div id="lv">${nums(5, A.love)}</div>${ends('خیلی کم', 'خیلی زیاد')}`}], ['بیشتر چه ژانرهایی دوست دارین؟', {sub: 'حداکثر سه تا', html: `<div class="chips multi" id="gn">${G.map(x => `<button data-o="${x}" aria-pressed="${A.genres.includes(x)}" class="${A.genres.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div><button class="go" id="g">بریم سراغ فیلم‌ها</button>`}]];
+    ask(Q, i, 'about', () => {
       all('.chips:not(.multi) button', b => b.onclick = () => { A[Q[i][1].k] = b.dataset.o; go('about', i + 1); });
       all('#lv button', b => b.onclick = () => { A.love = +b.dataset.v; go('about', 3); });
       if (i === 3) { const ok = () => { $('#g').disabled = !A.genres.length; keep(); }; ok();
@@ -120,15 +139,15 @@ const V = {
   },
   taste() {
     const i = S.i, s = D.seed[i], put = v => { S.r[i] = {v, ms: Date.now() - t0}; if (i + 1 < D.seed.length) return go('taste', i + 1); finishTaste(); };
-    show(`${poster(s.t, s.d, s.c, 1)}<h2>به این فیلم چه نمره‌ای می‌دهید؟</h2>${nums(10, S.r[i] && S.r[i].v)}${ends('اصلاً دوست نداشتم', 'عالی بود')}<button class="wide ${S.r[i] && S.r[i].v === 0 ? 'on' : ''}" id="no">ندیده‌ام</button>`, () => { all('.nums button', b => b.onclick = () => put(+b.dataset.v)); $('#no').onclick = () => put(0); }, {at: i + 1, of: D.seed.length, back: i ? () => go('taste', i - 1) : null});
+    show(`${poster(s.t, s.d, s.c, 1)}<h2>به این فیلم چه نمره‌ای می‌دین؟</h2>${nums(10, S.r[i] && S.r[i].v)}${ends('اصلاً دوست نداشتم', 'عالی بود')}<button class="wide ${S.r[i] && S.r[i].v === 0 ? 'on' : ''}" id="no">ندیدمش</button>`, () => { all('.nums button', b => b.onclick = () => put(+b.dataset.v)); $('#no').onclick = () => put(0); }, {at: i + 1, of: D.seed.length, back: i ? () => go('taste', i - 1) : null});
   },
   blindIntro() {
-    show(`${Winter.man(1)}<div class="qbox" data-bed="l"><h2>حالا نوبت پیشنهادهاست</h2><p>${fa(S.union.length)} فیلم می‌بینید. برای هر کدام بگویید دیده‌اید یا نه، و چقدر به دلتان می‌نشیند.</p><p class="dim">این‌ها از دو لیست مختلف آمده‌اند و ترتیبشان به هم ریخته است. آخر کار می‌گویم هر لیست چطور ساخته شده بود.</p><button class="go" id="g">ببینیم</button></div>`, () => $('#g').onclick = () => go('blind'));
+    show(`${Mail.mate()}<div class="qbox" data-bed="l"><h2>حالا نوبت پیشنهادهاست</h2><p>${fa(S.union.length)} تا فیلم می‌بینین. برای هر کدوم بگین دیدینش یا نه، و چقدر به دل‌تون می‌شینه.</p><p class="dim">این‌ها از دو تا لیست مختلف اومدن و ترتیب‌شون به هم ریخته. آخر کار می‌گم هر لیست چطوری ساخته شده بود.</p><button class="go" id="g">ببینیم</button></div>`, () => $('#g').onclick = () => go('blind'));
   },
   blind() {
     const i = S.i, x = S.union[i], f = D.films[x], a = S.b[i] || {}; let seen = a.seen;
-    show(`${poster(f.t, f.d + ', ' + f.y, f.m, 1)}<p>${f.a}</p><p><b>این فیلم را دیده‌اید؟</b></p><div class="two" id="sn"><button data-s="1">بله</button><button data-s="0">نه</button></div><div id="q" hidden><p style="margin-top:12px"><b id="qt"></b></p>${nums(5, a.v)}${ends('اصلاً', 'خیلی زیاد')}</div>`, () => {
-      const draw = () => { all('#sn button', b => b.classList.toggle('on', seen !== undefined && seen === (b.dataset.s === '1'))); $('#q').hidden = seen === undefined; $('#qt').textContent = seen ? 'چقدر دوستش داشتید؟' : 'چقدر دوست دارید ببینیدش؟'; }; draw();
+    show(`${poster(f.t, f.d + ', ' + f.y, f.m, 1)}<p>${f.a}</p><p><b>این فیلم رو دیدین؟</b></p><div class="two" id="sn"><button data-s="1">بله</button><button data-s="0">نه</button></div><div id="q" hidden><p style="margin-top:12px"><b id="qt"></b></p>${nums(5, a.v)}${ends('اصلاً', 'خیلی زیاد')}</div>`, () => {
+      const draw = () => { all('#sn button', b => b.classList.toggle('on', seen !== undefined && seen === (b.dataset.s === '1'))); $('#q').hidden = seen === undefined; $('#qt').textContent = seen ? 'چقدر دوستش داشتین؟' : 'چقدر دوست دارین ببینینش؟'; }; draw();
       all('#sn button', b => b.onclick = () => { const v = b.dataset.s === '1'; if (seen !== undefined && v !== seen) all('.nums button', n => n.classList.remove('on')); seen = v; draw(); $('#q').scrollIntoView({block: 'nearest'}); });
       all('.nums button', b => b.onclick = () => { S.b[i] = {seen, v: +b.dataset.v, ms: Date.now() - t0}; if (i + 1 < S.union.length) return go('blind', i + 1); save('blind', {films: S.union.map((x, k) => ({m: D.films[x].m, t: D.films[x].t, ...S.b[k]}))}); S.c = {one: [], two: []}; go('compare'); });
     }, {at: i + 1, of: S.union.length, back: i ? () => go('blind', i - 1) : null});
@@ -136,57 +155,78 @@ const V = {
   compare() {
     const i = S.i, C = S.c, of = {at: i + 1, of: 3, back: i ? () => go('compare', i - 1) : null};
     if (i < 2) {
-      const k = ['one', 'two'][i], L = S.L[(i === 0) === (S.one === 'personal') ? 'personal' : 'popular'], q = ['فیلم‌های این لیست متنوع‌اند و شبیه هم نیستند.', 'در این لیست فیلم‌هایی هست که خودم به فکرشان نمی‌افتادم.', 'این لیست به سلیقه‌ی من می‌خورد.'];
-      return show(`<h2>لیست ${i ? 'دو' : 'یک'}</h2><p class="dim">همان فیلم‌ها را حالا در دو لیست می‌بینید. بگویید چقدر با هر جمله موافقید.</p><div class="lb" data-bed="s"><ol class="l">${L.map(x => `<li>${esc(D.films[x].t)}</li>`).join('')}</ol></div>${q.map((t, j) => `<p><b>${t}</b></p><div class="st" data-j="${j}">${nums(5, C[k][j])}</div>${ends('اصلاً موافق نیستم', 'کاملاً موافقم')}`).join('')}<button class="go" id="g">بعدی</button>`, () => {
+      const k = ['one', 'two'][i], L = S.L[(i === 0) === (S.one === 'personal') ? 'personal' : 'popular'], q = ['فیلم‌های این لیست متنوعن و شبیه هم نیستن.', 'توی این لیست فیلم‌هایی هست که خودم به فکر‌شون نمی‌افتادم.', 'این لیست به سلیقه‌ی من می‌خوره.'];
+      return show(`<h2>لیست ${i ? 'دو' : 'یک'}</h2><p class="dim">همون فیلم‌ها رو حالا توی دو تا لیست می‌بینین. بگین چقدر با هر جمله موافقین.</p><div class="cmp"><div class="lb" data-bed="s"><ol class="l">${L.map(x => `<li>${esc(D.films[x].t)}</li>`).join('')}</ol></div><div>${q.map((t, j) => `<p><b>${t}</b></p><div class="st" data-j="${j}">${nums(5, C[k][j])}</div>${ends('اصلاً موافق نیستم', 'کاملاً موافقم')}`).join('')}<button class="go" id="g">بعدی</button></div></div>`, () => {
         const ok = () => { $('#g').disabled = [0, 1, 2].some(j => !C[k][j]); keep(); }; ok();
-        all('.st button', b => b.onclick = () => { const p = b.closest('.st'); C[k][+p.dataset.j] = +b.dataset.v; p.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ok(); }); $('#g').onclick = () => go('compare', i + 1);
+        all('.st button', b => b.onclick = () => { const p = b.closest('.st'); C[k][+p.dataset.j] = +b.dataset.v; p.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ok(); }); $('#g').onclick = () => go('compare', i + 1); app.className = 'mid';
       }, of);
     }
-    show(`<h2>در کل کدام لیست را بیشتر پسندیدید؟</h2><div class="qbox" data-bed="s"><div class="chips" id="pk"><button data-p="one">لیست یک</button><button data-p="two">لیست دو</button><button data-p="same">فرقی نداشت</button></div></div>${['one', 'two'].map((k, j) => `<details><summary>فیلم‌های لیست ${j ? 'دو' : 'یک'}</summary><ol class="l">${S.L[(j === 0) === (S.one === 'personal') ? 'personal' : 'popular'].map(x => `<li>${esc(D.films[x].t)}</li>`).join('')}</ol></details>`).join('')}<p><label for="w">اگر دوست داشتید، بنویسید چرا. <span class="dim">(اختیاری)</span></label></p><textarea id="w" maxlength="1500">${esc(C.why || '')}</textarea><button class="go" id="g">بعدی</button>`, () => {
+    show(`<h2>در کل کدوم لیست رو بیشتر پسندیدین؟</h2><div class="qbox" data-bed="s"><div class="chips" id="pk"><button data-p="one">لیست یک</button><button data-p="two">لیست دو</button><button data-p="same">فرقی نداشت</button></div></div>${['one', 'two'].map((k, j) => `<details><summary>فیلم‌های لیست ${j ? 'دو' : 'یک'}</summary><ol class="l">${S.L[(j === 0) === (S.one === 'personal') ? 'personal' : 'popular'].map(x => `<li>${esc(D.films[x].t)}</li>`).join('')}</ol></details>`).join('')}<p><label for="w">اگه دوست داشتین، بنویسین چرا. <span class="dim">(اختیاری)</span></label></p><textarea id="w" maxlength="1500">${esc(C.why || '')}</textarea><button class="go" id="g">بعدی</button>`, () => {
       const dr = () => { all('#pk button', b => b.classList.toggle('on', b.dataset.p === C.pick)); $('#g').disabled = !C.pick; keep(); }; dr();
       all('#pk button', b => b.onclick = () => { C.pick = b.dataset.p; dr(); }); $('#w').oninput = e => { C.why = e.target.value; keep(); }; $('#g').onclick = () => { save('compare', C); go('fameIntro'); };
     }, of);
   },
   fameIntro() {
-    show(`${Winter.man(2)}<div class="qbox" data-bed="l"><h2>این کارگردان‌ها چقدر معروف‌اند؟</h2><p>اسم ۲۰ کارگردان را می‌بینید. منظور <b>معروف بودن</b> است، نه اینکه کارش را دوست دارید یا نه.</p><p>اگر کسی را نمی‌شناسید، حدس نزنید و «نمی‌شناسم» را بزنید. طبیعی است که خیلی‌ها را نشناسید.</p>${SCALE}<button class="go" id="g">شروع</button></div>`, () => $('#g').onclick = () => go('fame'));
+    show(`${Mail.mate()}<div class="qbox" data-bed="l"><h2>این کارگردان‌ها چقدر معروفن؟</h2><p>اسم ۲۰ تا کارگردان رو می‌بینین. منظورم <b>معروف بودنه</b>، نه اینکه کارش رو دوست دارین یا نه.</p><p>اگه کسی رو نمی‌شناسین، حدس نزنین و «نمی‌شناسمش» رو بزنین. طبیعیه که خیلی‌ها رو نشناسین.</p>${SCALE}<button class="go" id="g">شروع</button></div>`, () => $('#g').onclick = () => go('fame'));
   },
   fame() {
     const N = S.form === 'A' ? D.dirA : D.dirB, i = S.i, put = v => { S.f[i] = {v, ms: Date.now() - t0}; if (i + 1 < N.length) return go('fame', i + 1); save('fame', {ratings: N.map((d, k) => ({d, ...S.f[k]}))}); go('mood'); };
-    show(`${poster(N[i], 'Director', 900 + i * 17 + (S.form === 'A' ? 0 : 7), 1)}<h2>چقدر معروف است؟</h2>${nums(10, S.f[i] && S.f[i].v)}${ends('تقریباً کسی نمی‌شناسدش', 'همه می‌شناسندش')}<button class="wide ${S.f[i] && S.f[i].v === 0 ? 'on' : ''}" id="no">نمی‌شناسم</button><details><summary>راهنمای نمره‌ها</summary>${SCALE}</details>`, () => { all('.nums button', b => b.onclick = () => put(+b.dataset.v)); $('#no').onclick = () => put(0); }, {at: i + 1, of: N.length, back: i ? () => go('fame', i - 1) : null});
+    show(`${poster(N[i], 'Director', 900 + i * 17 + (S.form === 'A' ? 0 : 7), 1)}<h2>چقدر معروفه؟</h2>${nums(10, S.f[i] && S.f[i].v)}${ends('تقریباً کسی نمی‌شناستش', 'همه می‌شناسنش')}<button class="wide ${S.f[i] && S.f[i].v === 0 ? 'on' : ''}" id="no">نمی‌شناسمش</button><details><summary>راهنمای نمره‌ها</summary>${SCALE}</details>`, () => { all('.nums button', b => b.onclick = () => put(+b.dataset.v)); $('#no').onclick = () => put(0); }, {at: i + 1, of: N.length, back: i ? () => go('fame', i - 1) : null});
   },
   mood() {
     S.mood = S.mood || {mood: 'any', era: 'any', fame: 'any', avoid: []}; const i = S.i, done = S.moodDone = S.moodDone || {};
-    const Q = MQ.map(([k, q, o]) => [q, {html: `<div class="chips">${o.map(([v, t]) => `<button data-v="${v}" class="${done[k] && S.mood[k] === v ? 'on' : ''}">${k === 'mood' ? Icon.dot(...MI[v]) : ''}${t}</button>`).join('')}</div>`}]).concat([['چه چیزی نباشد؟', {sub: 'اختیاری؛ هر چند تا که بخواهید', html: `${avoidChips()}<button class="go" id="g">ده فیلم من را بساز</button>`}]]);
-    ask('هدیه‌ی شما: امشب چی ببینید؟', Q, i, 'mood', () => {
+    const Q = MQ.map(([k, q, o]) => [q, {html: `<div class="chips">${o.map(([v, t]) => `<button data-v="${v}" class="${done[k] && S.mood[k] === v ? 'on' : ''}">${k === 'mood' ? Icon.dot(...MI[v]) : ''}${t}</button>`).join('')}</div>`}]).concat([['چی توش نباشه؟', {sub: 'اختیاری؛ هر چند تا که بخواین', html: `${avoidChips()}<button class="go" id="g">ده فیلم من رو بساز</button>`}]]);
+    ask(Q, i, 'mood', () => {
       if (i < 3) return all('.chips button', b => b.onclick = () => { S.mood[MQ[i][0]] = b.dataset.v; done[MQ[i][0]] = 1; go('mood', i + 1); });
       bindMood(keep); $('#g').onclick = () => { go('reward'); };
-    }, i ? '' : Winter.man(3));
+    }, i ? '' : Mail.mate());
   },
   reward() {
     const p = Core.profile(D, S.r.map(x => x.v)), skip = new Set(D.seed.map((s, j) => S.r[j].v > 0 ? s.i : -1)); (S.union || []).forEach((x, k) => { if (S.b[k].seen || S.b[k].v <= 2) skip.add(x); });
-    const R = Core.reward(D, p, S.mood, skip), rv = S.r.map(x => x.v); S.want = S.want || {};
-    const push = stage => save(stage, {mood: S.mood, n: p.n, films: R.films.map(x => ({m: D.films[x.i].m, t: D.films[x.i].t, want: !!S.want[D.films[x.i].m]}))});
-    const why = x => { const a = (x.taste < .1 ? [] : Core.reasons(D, p, x.i, rv)).map(j => `<bdi>${esc(D.seed[j].t)}</bdi> نمره‌ی ${fa(rv[j])}`); return a.length ? `چون به ${a.join(' و به ')} دادید.` : 'بیشتر به خاطر نمره‌ی بالای بیننده‌ها؛ از سلیقه‌ی شما نشانه‌ی قوی‌ای برایش نداشتم.'; };
-    const card = x => { const f = D.films[x.i], w = v => Math.max(0, v) , a = [Math.max(0, x.mu - 6), w(x.taste), w(x.mood)], s = a[0] + a[1] + a[2] || 1; return `<article class="rec">${poster(f.t, [f.d, f.y].filter(Boolean).join(', '), f.m)}<div class="in"><p class="dim">${f.g.join('، ')}</p>${f.a ? `<p>${f.a}</p>` : ''}<p><b>چرا این؟</b> ${why(x)}</p><div class="mix" aria-hidden="true"><i class="k1" style="width:${100 * a[0] / s}%"></i><i class="k2" style="width:${100 * a[1] / s}%"></i><i class="k3" style="width:${100 * a[2] / s}%"></i></div><p class="dim">میانگین نمره‌ی بیننده‌ها ${fa(x.mu.toFixed(1))} از ۱۰${Math.abs(x.taste) >= .05 ? `، سلیقه‌ی شما امتیازش را ${fa(Math.abs(x.taste).toFixed(1))} ${x.taste > 0 ? 'بالا برده' : 'پایین آورده'}` : ''}</p><button class="wide want ${S.want[f.m] ? 'on' : ''}" data-m="${f.m}" aria-pressed="${!!S.want[f.m]}">${S.want[f.m] ? 'در لیست من' : 'می‌خواهم ببینم'}</button></div></article>`; };
-    const same = S.L ? S.L.personal.filter(x => S.L.popular.includes(x)).length : 0, pk = S.c && S.c.pick, picked = pk === 'same' ? 'شما گفتید فرقی نداشتند.' : pk ? `شما ${(pk === 'one') === (S.one === 'personal') ? 'لیست شخصی' : 'لیست محبوب'} را بیشتر پسندیدید.` : '';
-    show(`<div class="letter">${Mail.garland()}<h1>ده فیلم برای شما</h1><p>${p.n ? 'این‌ها را از روی نمره‌های خودتان، نظر بیننده‌ها و حال‌وهوای امشب انتخاب کردم.' : 'این‌ها را از روی نظر بیننده‌ها و حال‌وهوای امشب انتخاب کردم.'} امیدوارم یکی‌شان فیلم امشبتان باشد.</p></div><p class="warn" id="net" hidden>بعضی جواب‌ها هنوز به سرور نرسیده‌اند. لطفاً صفحه را نبندید؛ خودش دوباره امتحان می‌کند.</p>
-<details><summary><b>عوض کردن حال‌وهوا</b></summary>${moodForm()}<button class="go" id="re">دوباره بساز</button></details>${R.relaxed ? '<p class="warn">با این انتخاب‌ها فیلم کافی نبود، پس شرط مشهور بودن را کنار گذاشتم.</p>' : ''}${R.films.length < 10 ? `<p class="warn">با این انتخاب‌ها فقط ${fa(R.films.length)} فیلم پیدا شد.</p>` : ''}
-<div class="key"><span><i class="k1"></i>نظر بیننده‌ها</span><span><i class="k2"></i>سلیقه‌ی شما</span><span><i class="k3"></i>حال‌وهوا</span></div><p class="dim">نوار هر فیلم نشان می‌دهد امتیازش، از ۶ به بالا، از کجا آمده است.</p>${R.films.map(card).join('')}
-<h2>این سیستم چطور کار می‌کند؟</h2><div class="box"><p><b>۱. نظر بیننده‌ها.</b> سیستم از ۳۲ میلیون نمره‌ی واقعی یاد گرفته کدام فیلم‌ها بیشتر دوست داشته شده‌اند. این نمره‌ها را حدود ۲۰۰ هزار کاربر سایت مووی‌لنز داده‌اند.</p><p><b>۲. سلیقه‌ی شما.</b> شما به ${fa(p.n)} فیلمی که سیستم می‌شناسد نمره دادید. سیستم نگاه کرد کسانی که همین فیلم‌ها را دوست داشتند، چه چیزهای دیگری را دوست داشته‌اند.</p><p><b>۳. حال‌وهوا.</b> جواب‌های آخرتان فیلم‌های نامناسب را کنار گذاشت.</p><p class="dim">سیستم شما را نمی‌شناسد و فقط حدس می‌زند. هرچه فیلم‌های کمتری نمره داده باشید، سهم سلیقه‌ی شما کمتر است.</p></div>
-${S.L ? `<h2>آن دو لیست چه بودند؟</h2><div class="box"><p>لیست ${S.one === 'personal' ? 'یک' : 'دو'} <b>شخصی</b> بود و از نمره‌های شما ساخته شد. لیست ${S.one === 'personal' ? 'دو' : 'یک'} <b>محبوب</b> بود و برای همه یکسان است. ${same ? `${fa(same)} فیلم در هر دو لیست بود.` : ''}</p><p>${picked}</p><p class="dim">پایان‌نامه می‌پرسد لیست شخصی واقعاً بهتر است یا نه. لطفاً این بخش را به کسی که هنوز شرکت نکرده نگویید.</p></div>` : `<div class="box"><p>چون کمتر از پنج فیلم آشنا داشتید، مقایسه‌ی دو لیست را نشان ندادم. پیشنهادها هم بیشتر از نظر بیننده‌ها آمده‌اند.</p></div>`}
-${Winter.man(4)}<p>تمام شد! خیلی ممنون که کمک کردید. کد شما: <bdi style="white-space:nowrap">${S.pid}</bdi></p><p class="dim">داده: MovieLens 32M، گروه GroupLens دانشگاه مینه‌سوتا. این گروه در این کار نقشی ندارد و آن را تأیید نکرده است.</p>${TEST ? '<button class="wide" id="rs">شروع دوباره‌ی آزمایش</button>' : ''}`, () => {
+    const R = Core.reward(D, p, S.mood, skip, S.r.map(x => x.v)), rv = S.r.map(x => x.v); 
+    S.list = S.list || []; const has = m => S.list.some(x => x.m === m), pack = i => ({m: D.films[i].m, t: D.films[i].t, y: D.films[i].y, d: D.films[i].d || ''});
+    const push = stage => save(stage, {mood: S.mood, n: p.n, gift: Core.GIFT, films: R.films.map(x => ({...pack(x.i), want: has(D.films[x.i].m)})), list: S.list});
+    // says only what really moved the film up; the genre is named when it is one the person chose
+    const why = x => {
+      const f = D.films[x.i], a = (x.taste < .1 ? [] : Core.reasons(D, p, x.i, rv)).map(j => `<bdi>${esc(D.seed[j].t)}</bdi> نمره‌ی ${fa(rv[j])}`), avg = fa(x.mu.toFixed(1)), g = f.g.find(k => S.about.genres.some(o => o.includes(k))), ge = g ? ` ژانرش هم از ژانرهای محبوب شماست: ${g}.` : '';
+      if (a.length) return `ترکیبی از سلیقه‌ی شما و محبوبیت فیلم: به ${a.join(' و به ')} دادین و بیننده‌ها هم به این فیلم ${avg} از ۱۰ دادن.`;
+      if (x.taste >= .1) return `ترکیبی از الگوی همه‌ی نمره‌هاتون و محبوبیت فیلم؛ بیننده‌ها بهش ${avg} از ۱۰ دادن.${ge}`;
+      return `${x.mood > .2 ? 'به حال‌وهوای امشب‌تون می‌خوره' : 'یه انتخاب متفاوت برای تنوع لیست‌تون'} و بیننده‌ها بهش ${avg} از ۱۰ دادن.${ge}`;
+    };
+    const roomy = innerWidth >= 900, WANT = {true: 'توی لیستمه ✓', false: 'می‌خوام ببینم'};
+    const card = x => { const f = D.films[x.i], w = v => Math.max(0, v), a = [Math.max(0, x.mu - 6), w(x.taste), w(x.mood)], s = a[0] + a[1] + a[2] || 1, h = has(f.m); return `<article class="rec">${poster(f.t, [f.d, f.y].filter(Boolean).join(', '), f.m)}<div class="in"><p class="dim">${f.g.slice(0, 3).join('، ')}</p><details ${roomy ? 'open' : ''}><summary>چرا این؟</summary><p>${why(x)}</p>${f.a ? `<p class="dim">${f.a}</p>` : ''}<div class="mix" aria-hidden="true"><i class="k1" style="width:${100 * a[0] / s}%"></i><i class="k2" style="width:${100 * a[1] / s}%"></i><i class="k3" style="width:${100 * a[2] / s}%"></i></div>${Math.abs(x.taste) >= .05 ? `<p class="dim">سلیقه‌ی شما امتیازش رو ${fa(Math.abs(x.taste).toFixed(1))} ${x.taste > 0 ? 'بالاتر برده' : 'پایین‌تر آورده'}.</p>` : ''}</details><button class="wide want ${h ? 'on' : ''}" data-i="${x.i}" aria-pressed="${h}">${WANT[h]}</button></div></article>`; };
+    const same = S.L ? S.L.personal.filter(x => S.L.popular.includes(x)).length : 0, pk = S.c && S.c.pick, picked = pk === 'same' ? 'شما گفتین فرقی نداشتن.' : pk ? `شما ${(pk === 'one') === (S.one === 'personal') ? 'لیست شخصی' : 'لیست محبوب'} رو بیشتر پسندیدین.` : '';
+    const fold = (t, h) => `<details class="fold" ${roomy ? 'open' : ''}><summary><h2>${t}</h2></summary>${h}</details>`;
+    show(`<div class="letter">${Mail.garland()}<h1>${S.name ? `${esc(S.name)} عزیز، این فیلم‌ها برای شماست` : 'این ده تا فیلم برای شماست'}</h1><p>${p.n ? 'از روی نمره‌های خودتون، نظر بیننده‌ها و حال‌وهوای امشب انتخاب‌شون کردم.' : 'از روی نظر بیننده‌ها و حال‌وهوای امشب انتخاب‌شون کردم.'} امیدوارم یکی‌شون فیلم امشب‌تون باشه.</p></div><p class="warn" id="net" hidden>بعضی جواب‌ها هنوز به سرور نرسیدن. لطفاً صفحه رو نبندین؛ خودش دوباره امتحان می‌کنه.</p>
+${R.relaxed ? '<p class="warn">با این انتخاب‌ها فیلم کافی نبود، پس شرط معروف بودن رو کنار گذاشتم.</p>' : ''}${R.films.length < 10 ? `<p class="warn">با این انتخاب‌ها فقط ${fa(R.films.length)} تا فیلم پیدا شد.</p>` : ''}
+<div class="key"><span>امتیاز هر فیلم از کجا اومده:</span><span><i class="k1"></i>نظر بیننده‌ها</span><span><i class="k2"></i>سلیقه‌ی شما</span><span><i class="k3"></i>حال‌وهوا</span></div>
+<div class="recs">${R.films.map(card).join('')}</div>
+<div class="mybar"><span id="cnt"></span><button class="go" id="ml">برام ایمیل کن</button></div>
+<details class="again"><summary><b>عوض کردن حال‌وهوا و ساختن دوباره</b></summary>${moodForm()}<button class="go" id="re">دوباره بساز</button></details>
+<div class="duo">${fold('این سیستم چطوری کار می‌کنه؟', `<p><b>۱. نظر بیننده‌ها.</b> سیستم از ۳۲ میلیون نمره‌ی واقعی یاد گرفته کدوم فیلم‌ها بیشتر دوست داشته شدن.</p><p><b>۲. سلیقه‌ی شما.</b> شما به ${fa(p.n)} تا فیلمی که سیستم می‌شناسه نمره دادین. سیستم نگاه کرد کسایی که همین فیلم‌ها رو دوست داشتن، دیگه چی دوست داشتن. توی این ده تا، سهم سلیقه‌ی شما رو بیشتر هم کردیم.</p><p><b>۳. حال‌وهوا.</b> جواب‌های آخر‌تون فیلم‌هایی رو که به امشب نمی‌خوردن کنار گذاشت.</p><p class="dim">سیستم شما رو نمی‌شناسه و فقط حدس می‌زنه. هرچی به فیلم‌های کمتری نمره داده باشین، سهم سلیقه‌تون هم کمتره.</p>`)}
+${fold('این همه نمره از کجا اومده؟', `<p>از ${DS}، ساخته‌ی گروه <bdi>GroupLens</bdi> توی دانشگاه ${UNI}. کاربرهای سایت <bdi>MovieLens</bdi> از سال ۱۹۹۵ تا ۲۰۲۳ به فیلم‌ها نمره دادن و حاصلش شده این:</p><ul><li>${big(32000204)} نمره از ${big(200948)} نفر</li><li>${big(87585)} فیلم، از سال ۱۸۷۴ تا ۲۰۲۳</li><li>۲ میلیون برچسب که کاربرها روی فیلم‌ها گذاشتن</li><li>۱۹ ژانر؛ بیشتر از همه درام (حدود ۳۴ هزار فیلم)، کمدی (۲۳ هزار)، هیجانی (۱۲ هزار)، عاشقانه و اکشن (هر کدوم حدود ۱۰ هزار)</li></ul><p>پیشنهادهای شما از بین ${big(D.films.length)} فیلمی اومدن که به اندازه‌ی کافی نمره داشتن.</p><p class="dim">این گروه و دانشگاه توی این کار نقشی ندارن و تأییدش نکردن.</p>`)}
+${S.L ? fold('اون دو تا لیست چی بودن؟', `<p>لیست ${S.one === 'personal' ? 'یک' : 'دو'} <b>شخصی</b> بود و از نمره‌های خودتون ساخته شد. لیست ${S.one === 'personal' ? 'دو' : 'یک'} <b>محبوب</b> بود و برای همه یکیه. ${same ? `${fa(same)} تا فیلم توی هر دو لیست بود.` : ''} ${picked}</p><p>سؤال اصلی پایان‌نامه همینه: وقتی سیستم تازه با یه نفر آشنا شده و فقط چند تا نمره ازش داره، لیستی که مخصوص خودش می‌سازه واقعاً بهتر از فیلم‌های محبوب همه‌ست یا نه؟ جواب‌های شما کمک می‌کنه اینو بفهمیم.</p>`) : fold('یه نکته', `<p>چون کمتر از پنج تا فیلم آشنا داشتین، مقایسه‌ی دو لیست رو نشون‌تون ندادم. پیشنهادها هم بیشتر از نظر بیننده‌ها اومدن.</p>`)}</div>
+<div class="bye">${Mail.mate()}<p>تموم شد! ${NAME()}خیلی ممنون که کمک کردین.<br><span class="dim">کد شما: <bdi style="white-space:nowrap">${S.pid}</bdi></span></p></div>${TEST ? '<button class="wide" id="rs">شروع دوباره‌ی آزمایش</button>' : ''}
+<dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="mf"><h2 id="dt"></h2><p class="dim" id="dn"></p><label for="em">ایمیل‌تون</label><input id="em" type="email" dir="ltr" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com" required><p class="warn" id="ms" role="status" hidden></p><button class="go" id="sd">بفرست</button><p class="dim">ایمیل‌تون فقط برای فرستادن همین لیسته و کنار جواب‌هاتون ذخیره نمی‌شه.</p><div class="two"><button type="button" id="cp">کپی لیست</button><button type="button" id="cl">بستن</button></div></form></dialog>`, () => {
+      app.className = 'full';
       const sig = JSON.stringify(S.mood); if (S.sent !== sig) { push('reward'); if (!S.sent) save('end', {}); S.sent = sig; keep(); } else flush();
       Winter.scene({tiles: wallTiles(), top: $('.letter'), bed: $('.letter')});
       bindMood(keep); $('#re').onclick = render;
-      all('.want', b => b.onclick = () => { const m = b.dataset.m; S.want[m] = !S.want[m]; b.classList.toggle('on', S.want[m]); b.setAttribute('aria-pressed', S.want[m]); b.textContent = S.want[m] ? 'در لیست من' : 'می‌خواهم ببینم'; push('reward'); });
+      const cur = () => S.list.length ? S.list : R.films.map(x => pack(x.i)), count = () => { $('#cnt').innerHTML = S.list.length ? `<b>لیست من: ${fa(S.list.length)} فیلم</b>` : 'فیلم‌هاتون رو انتخاب کنین، یا همه رو بگیرین.'; }; count();
+      all('.want', b => b.onclick = () => { const f = pack(+b.dataset.i), k = S.list.findIndex(x => x.m === f.m); k >= 0 ? S.list.splice(k, 1) : S.list.push(f); b.classList.toggle('on', k < 0); b.setAttribute('aria-pressed', k < 0); b.textContent = WANT[k < 0]; count(); push('reward'); });
+      const dlg = $('#dlg'), say = t => { $('#ms').textContent = t; $('#ms').hidden = !t; };
+      $('#ml').onclick = () => { say(''); $('#dt').textContent = S.list.length ? 'لیست‌تون رو کجا بفرستم؟' : 'این ده تا فیلم رو کجا بفرستم؟'; $('#dn').textContent = `${fa(cur().length)} تا فیلم، با سال و کارگردان`; $('#sd').disabled = false; dlg.showModal(); };
+      $('#cl').onclick = () => dlg.close();
+      $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(cur().map((x, k) => `${k + 1}. ${x.t} (${x.y})${x.d ? ', ' + x.d : ''}`).join('\n')); say('لیست کپی شد.'); } catch (e) { say('کپی نشد.'); } };
+      $('#mf').onsubmit = async e => { e.preventDefault(); const to = $('#em').value.trim(); $('#sd').disabled = true; say('یه لحظه…'); await flush(); let r; try { if (S.queue.length) throw 0; r = await post('/api/mail', {pid: S.pid, email: to, name: S.name || ''}); } catch (x) { $('#sd').disabled = false; return say('ایمیل نرفت. یه کم بعد دوباره امتحان کنین، یا لیست رو کپی کنین.'); } $('#em').value = ''; say(r.local ? 'روی نسخه‌ی محلی ایمیل واقعی فرستاده نمی‌شه، ولی همه‌چیز درست بود.' : 'فرستادم! اگه ندیدینش، پوشه‌ی اسپم رو هم نگاه کنین.'); };
       if ($('#rs')) $('#rs').onclick = async () => { await flush(); if (S.queue.length) return; S = {step: 'intro', i: 0, queue: []}; greeted = false; keep(); render(); };
     });
   }
 };
-const SCALE = `<ul><li>۹ و ۱۰: همه‌جای دنیا می‌شناسندش</li><li>۷ و ۸: خیلی معروف است و چند فیلم پرفروش دارد</li><li>۵ و ۶: بیشترِ فیلم‌بازها می‌شناسندش</li><li>۳ و ۴: فقط طرفدارهای یک ژانر یا یک گروه کوچک می‌شناسندش</li><li>۱ و ۲: تقریباً کسی نمی‌شناسدش</li></ul>`;
-const MQ = [['mood', 'امشب دنبال چه حالی هستید؟', [['laugh', 'بخندم'], ['thrill', 'هیجان'], ['think', 'فکرم درگیر شود'], ['feel', 'احساسی شوم'], ['scare', 'بترسم'], ['any', 'فرقی ندارد']]], ['era', 'قدیمی یا جدید؟', [['old', 'قبل از ۱۹۹۰'], ['mid', '۱۹۹۰ تا ۲۰۰۹'], ['recent', '۲۰۱۰ به بعد'], ['any', 'فرقی ندارد']]], ['fame', 'فیلم معروف یا کشف تازه؟', [['known', 'معروف'], ['new', 'کمتر دیده‌شده'], ['any', 'فرقی ندارد']]]];
+const SCALE = `<ul><li>۹ و ۱۰: همه‌جای دنیا می‌شناسنش</li><li>۷ و ۸: خیلی معروفه و چند تا فیلم پرفروش داره</li><li>۵ و ۶: بیشترِ فیلم‌بازها می‌شناسنش</li><li>۳ و ۴: فقط طرفدارهای یه ژانر یا یه گروه کوچیک می‌شناسنش</li><li>۱ و ۲: تقریباً کسی نمی‌شناستش</li></ul>`;
+const MQ = [['mood', 'امشب دنبال چه حالی هستین؟', [['laugh', 'بخندم'], ['thrill', 'هیجان'], ['think', 'فکرم درگیر بشه'], ['feel', 'احساسی بشم'], ['scare', 'بترسم'], ['any', 'فرقی نداره']]], ['era', 'قدیمی یا جدید؟', [['old', 'قبل از ۱۹۹۰'], ['mid', '۱۹۹۰ تا ۲۰۰۹'], ['recent', '۲۰۱۰ به بعد'], ['any', 'فرقی نداره']]], ['fame', 'فیلم معروف یا کشف تازه؟', [['known', 'معروف'], ['new', 'کمتر دیده‌شده'], ['any', 'فرقی نداره']]]];
 const MI = {laugh: ['laugh', '#f5b81c'], thrill: ['thrill', '#3f86f5'], think: ['think', '#a45cf0'], feel: ['feel', '#ec5a9c'], scare: ['scare', '#25b865'], any: ['any', '#c9d6e6']};
-const moodForm = () => MQ.map(([k, q, o]) => `<p><b>${q}</b></p><div class="chips md" data-k="${k}">${o.map(([v, t]) => `<button data-v="${v}" class="${S.mood[k] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`).join('') + `<p><b>چه چیزی نباشد؟</b> <span class="dim">(اختیاری)</span></p>` + avoidChips();
+const moodForm = () => MQ.map(([k, q, o]) => `<p><b>${q}</b></p><div class="chips md" data-k="${k}">${o.map(([v, t]) => `<button data-v="${v}" class="${S.mood[k] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`).join('') + `<p><b>چی توش نباشه؟</b> <span class="dim">(اختیاری)</span></p>` + avoidChips();
 const avoidChips = () => `<div class="chips multi" id="av">${['ترسناک', 'انیمیشن', 'جنگی', 'مستند', 'موزیکال', 'عاشقانه'].map(x => `<button data-v="${x}" class="${S.mood.avoid.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div>`;
 function bindMood(f) {
   all('.md button', b => b.onclick = () => { S.mood[b.parentNode.dataset.k] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); f(); });
@@ -198,10 +238,10 @@ function finishTaste() {
   S.L = Core.lists(D, p); S.one = Math.random() < .5 ? 'personal' : 'popular'; S.union = shuffle([...new Set(S.L.personal.concat(S.L.popular))]);
   const m = a => a.map(x => D.films[x].m); save('lists', {n: p.n, version: D.version, personal: m(S.L.personal), popular: m(S.L.popular), one: S.one, order: m(S.union)}); go('blindIntro');
 }
-const render = () => V[S.step]();
+const render = () => D && V[S.step]();   // the letter can be closed before the model has arrived
 // the letter needs no model, so it opens at once while the model is still on its way; once per visit to the first page
-function greet() { if (greeted || !LETTER) return; greeted = true; Mail.show(LETTER, {terms: () => { const c = $('#cond'); c && c.scrollIntoView(); }, done: () => { const c = $('#cta'); c && c.focus({preventScroll: true}); }}); }
+function greet() { if (greeted || !LETTER) return; greeted = true; Mail.show(LETTER, {start: () => go('how'), terms: () => go('terms'), done: () => { const c = $('#cta'); c && c.focus({preventScroll: true}); }}); }
 const again = (f, n) => f().catch(e => { if (!n) throw e; return new Promise(r => setTimeout(r, 1500)).then(() => again(f, n - 1)); });
-const letter = fetch('letter.txt?v=a4a9e857').then(r => r.ok ? r.text() : '').catch(() => '').then(l => { LETTER = l; if (S.step === 'intro') greet(); });
-Promise.all([again(() => fetch('model.json?v=a4a9e857').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), 2), Promise.race([letter, new Promise(r => setTimeout(r, 4000))])]).then(([d]) => { D = Core.load(d); render(); }).catch(() => { app.innerHTML = '<p>صفحه بارگذاری نشد. لطفاً دوباره بازش کنید.</p>'; });
+const letter = fetch('letter.txt?v=3ca1395c').then(r => r.ok ? r.text() : '').catch(() => '').then(l => { LETTER = l; if (S.step === 'intro') greet(); });
+Promise.all([again(() => fetch('model.json?v=3ca1395c').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), 2), Promise.race([letter, new Promise(r => setTimeout(r, 4000))])]).then(([d]) => { D = Core.load(d); render(); }).catch(() => { app.innerHTML = '<p>صفحه باز نشد. لطفاً یه بار دیگه بازش کنین.</p>'; });
 </script></body></html>

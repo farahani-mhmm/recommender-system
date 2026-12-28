@@ -9,23 +9,42 @@ const Mail = (() => {
   const COL = {o: '#d97757', O: '#c46346', n: '#113661', b: '#528fd2', k: '#141413', g: '#96948a', l: '#c6c3b7', s: '#bed8f3'};
   const pixels = (rows, col) => rows.split('|').map((l, y) => [...l.matchAll(/([a-zA-Z])\1*/g)].map(m => `<rect x="${m.index}" y="${y}" width="${m[0].length + .04}" height="1.04" fill="${col[m[1]]}"/>`).join('')).join('');
   const garland = () => `<svg class="gar" viewBox="0 0 828 163" aria-hidden="true">${dots(HEAD, '#5b5953')}</svg>`;
-  const ten = () => `<svg class="ten" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${pixels('kk.........|.kk........|..k........|..k........|..k....kk..|..k...k..k.|..k...k..k.|..k....kk..|..k........|..k........|..k........', COL)}</svg>`;
   const scene = () => `<svg class="gs" viewBox="0 0 659 266" aria-hidden="true"><g transform="translate(5 11)">${dots(SCENE, '#6d6b64')}</g><g class="sk" shape-rendering="crispEdges" transform="translate(239.8 85.5) scale(3.815)">${pixels(SKATER, COL)}</g></svg>`;
   // envelope shapes, 735 x 532 units; the opened flap reaches 323 units above the body
   const flap = inner => `<svg class="fl ${inner ? 'in' : 'out'}" viewBox="0 0 735 323"><path d="M0 323 319 24Q367 -22 415 24L735 323Z" fill="#f0efe9" stroke="#d6d3c8" stroke-width="1.5"/>${inner ? `<path d="M52 323 331 58Q367 24 403 58L683 323Z" fill="#dedbd1"/><g transform="translate(182 50)">${dots(LINING, '#6b6962')}</g>` : ''}</svg>`;
   const back = '<svg class="bk" viewBox="0 0 735 532" preserveAspectRatio="none"><rect width="735" height="532" rx="5" fill="#dedbd1"/></svg>';
   const front = '<svg class="fr" viewBox="0 0 735 532" preserveAspectRatio="none"><defs><filter id="fsh" x="-5%" y="-10%" width="110%" height="120%"><feDropShadow dx="0" dy="-1" stdDeviation="3" flood-color="#55523f" flood-opacity=".28"/></filter></defs><path d="M0 0 368 272 735 0V527q0 5-5 5H5q-5 0-5-5Z" fill="#edece5" filter="url(#fsh)"/><path d="M2 530 318 215Q367 174 417 215L733 530Z" fill="#f2f1eb" stroke="#d9d6cb" stroke-width="1.5" filter="url(#fsh)"/></svg>';
+  // the same character on its own; the right arm (2 x 4 pixels) is a separate piece so that it can throw
+  const BODY = SKATER.replace(/s/g, '.').split('|').map((l, y) => y > 12 && y < 17 ? l.slice(0, 35) + '..' + l.slice(37) : l).join('|');
+  const mate = () => `<svg class="mate man" viewBox="8 -1 31 33" shape-rendering="crispEdges" aria-hidden="true">${pixels(BODY, COL)}<g class="arm">${pixels('oo|oo|oo|oo', COL).replace(/ x="0"/g, ' x="35"').replace(/ y="(\d)"/g, (_, y) => ` y="${13 + +y}"`)}</g></svg>`;
+  const BALL = `<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${pixels('..wwww..|.wwwwww.|wwwwwwwv|wwwwwwvv|wwwwwwvv|wwwwwvvv|.wwvvvv.|..vvvv..', {w: '#ffffff', v: '#bed8f3'})}</svg>`;
+  // five snowballs fly out of the hand and burst; the last one covers the screen, then next()
+  function throwing(m, box, next) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return next();
+    const N = 5, gap = 330; let ended = false; const end = () => { if (!ended) { ended = true; next(); } };
+    for (let i = 0; i < N; i++) setTimeout(() => {
+      if (!m.isConnected) return; const r = m.getBoundingClientRect(), x = r.left + r.width * .9, y = r.top + r.height * .36, last = i === N - 1;
+      m.querySelector('.arm').animate([{transform: 'none'}, {transform: 'rotate(-150deg)', offset: .4}, {transform: 'rotate(-40deg)', offset: .65}, {transform: 'none'}], {duration: gap - 20, easing: 'ease-out'});
+      m.animate([{transform: 'none'}, {transform: 'rotate(-7deg) translateY(-3px)', offset: .4}, {transform: 'rotate(6deg)', offset: .65}, {transform: 'none'}], gap - 20);
+      const b = document.createElement('div'); b.className = 'sball'; b.innerHTML = BALL; b.style.left = x - 13 + 'px'; b.style.top = y - 13 + 'px'; box.append(b);
+      const tx = (last ? innerWidth / 2 : innerWidth * [.82, .2, .7, .32][i]) - x, ty = (last ? innerHeight / 2 : innerHeight * [.3, .24, .62, .5][i]) - y, big = last ? Math.hypot(innerWidth, innerHeight) / 18 : 2.6;
+      b.animate([{transform: 'scale(.7)', easing: 'ease-out'}, {transform: `translate(${tx * .55}px,${Math.min(ty, 0) * .6 - 90}px) scale(${last ? 2.4 : 1.6}) rotate(200deg)`, offset: .5, easing: 'ease-in'}, {transform: `translate(${tx}px,${ty}px) scale(${big}) rotate(360deg)`}], {duration: last ? 760 : 560, delay: gap * .35, fill: 'both'}).onfinish = () => {
+        if (last) return end(); const c = document.createElement('div'); c.className = 'splat'; c.style.left = x + tx + 'px'; c.style.top = y + ty + 'px'; c.innerHTML = Array.from({length: 12}, (_, k) => `<i style="--a:${k * 30}deg;--d:${26 + k * 17 % 30}px"></i>`).join(''); b.remove(); box.append(c); setTimeout(() => c.remove(), 650);
+      };
+    }, i * gap);
+    setTimeout(end, N * gap + 1500);
+  }
   let open = null, size = 0; const skip = () => { if (open && innerWidth !== size) open.anims.forEach(a => a.finish()); };
   function close() { if (!open) return; const {el, key, done} = open; open = null; removeEventListener('keydown', key); removeEventListener('resize', skip); document.body.classList.remove('mail-on'); el.style.pointerEvents = 'none'; el.animate([{opacity: 1}, {opacity: 0}], 260).onfinish = () => el.remove(); done && done(); }
-  // text: paragraphs of static/letter.txt; terms: called by the link on the gift card
-  function show(text, {terms, done} = {}) {
+  // text: paragraphs of static/letter.txt
+  function show(text, {done, terms, start} = {}) {
     if (open) return; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('div');
     el.id = 'mail'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'نامه');
-    el.innerHTML = `<button class="x" aria-label="بستن نامه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="st0"><div class="envl">${back}${flap(true)}</div><div class="ltr">${garland()}<div class="tx"></div></div><div class="envf">${front}${flap(false)}</div><div class="gift">${scene()}<b>هدیه‌ای از ما<br>برای تعطیلات</b><span class="up">فیلم برای شما${ten()}</span><span class="cmd">&lt; امشب چی ببینم؟</span><span class="tm">حدود ۱۵ دقیقه · <button>شرایط</button></span></div></div>`;
+    el.innerHTML = `<button class="x" aria-label="بستن نامه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="st0"><div class="envl">${back}${flap(true)}</div><div class="ltr">${garland()}<div class="tx"></div><div class="play">${mate()}<button class="go" id="play">شروع</button><p>تم برفی و زمستونی از <bdi>Claude Code</bdi> عزیز</p></div></div><div class="envf">${front}${flap(false)}</div><div class="gift">${scene()}<b>۱۰ پیشنهاد فیلم برای شما</b><span class="tm"><button>شرایط</button></span></div></div>`;
     text.trim().split(/\n\s*\n/).forEach(t => { const p = document.createElement('p'); t.trim().split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/).forEach(x => { const m = x.match(/^\[([^\]]+)\]\((.+)\)$/); if (!m) return p.append(x); const a = document.createElement('a'); a.href = m[2]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m[1]; p.append(a); }); el.querySelector('.tx').append(p); });
     document.body.append(el); document.body.classList.add('mail-on'); const q = s => el.querySelector(s), key = e => { if (e.key === 'Escape') close(); };
-    open = {el, key, done}; addEventListener('keydown', key); q('.x').onclick = close; q('.x').focus({preventScroll: true}); q('.tm button').onclick = () => { close(); terms && terms(); };
-    const st = q('.st0'), L = q('.ltr'), W = L.offsetWidth, H = L.offsetHeight, ew = W * .816, k = .779, eh = Math.max(ew * .724, H * k * .93), top = (H - eh) / 2 + ew * .1;
+    open = {el, key, done}; addEventListener('keydown', key); q('.x').onclick = close; q('.tm button').onclick = () => { close(); terms && terms(); }; q('#play').onclick = () => { q('#play').disabled = true; open.anims.forEach(a => a.finish()); throwing(q('.mate'), el, () => { close(); start && start(); }); }; q('.x').focus({preventScroll: true});
+    const st = q('.st0'), L = q('.ltr'), W = L.offsetWidth, H = L.offsetHeight, foot = q('.play').offsetHeight, ew = W * .816, k = .779, eh = Math.max(ew * .724, (H - foot) * k + 24), top = (H - eh) / 2 + ew * .1;
     st.style.setProperty('--ew', ew + 'px'); st.style.setProperty('--eh', eh + 'px'); st.style.setProperty('--et', top + 'px');
     const y = t => top + t - H * (1 - k) / 2, A = []; // y(t): letter shift that puts its top edge t px below the envelope's edge
     const an = (s, f, delay, duration, easing = 'cubic-bezier(.4,0,.2,1)') => A.push(q(s).animate(f, {delay, duration, easing, fill: 'both'}));
@@ -33,11 +52,13 @@ const Mail = (() => {
     for (const s of ['.envl', '.envf']) { an(s, [{transform: `translateY(${far}px)`}, {transform: 'none'}], 0, 700, 'cubic-bezier(.2,.8,.3,1)'); }
     an('.fl.out', [{transform: 'scaleY(-1)'}, {transform: 'scaleY(0)'}], 950, 260, 'ease-in'); an('.fl.in', [{transform: 'scaleY(0)'}, {transform: 'scaleY(1)'}], 1210, 300, 'ease-out');
     an('.ltr', [{transform: `translateY(${far}px) scale(${k})`, offset: 0, easing: 'cubic-bezier(.2,.8,.3,1)'}, {transform: `translateY(${y(12)}px) scale(${k})`, offset: .15}, {transform: `translateY(${y(12)}px) scale(${k})`, offset: .33, easing: 'cubic-bezier(.3,0,.2,1)'}, {transform: `translateY(${y(peek)}px) scale(${k})`, offset: .5}, {transform: `translateY(${y(peek)}px) scale(${k})`, offset: .68, easing: 'cubic-bezier(.4,0,.2,1)'}, {transform: `translateY(${-H * .04}px) scale(.93)`, offset: .86, easing: 'ease-in-out'}, {transform: 'none', offset: 1}], 0, 4600, 'linear');
+    // the start button and the paper below the signature stay hidden until the letter has left the envelope
+    an('.ltr', [{clipPath: `inset(-40px -40px ${foot}px -40px)`}, {clipPath: 'inset(-40px -40px -40px -40px)'}], 3500, 600); an('.play', [{opacity: 0}, {opacity: 1}], 4250, 450);
     an('.ltr', [{visibility: 'hidden'}, {visibility: 'visible'}], 1000, 1, 'linear');
     for (const s of ['.envl', '.envf']) A.push(q(s).animate([{transform: 'none', opacity: 1}, {transform: `translateY(${eh * .95}px)`, opacity: 0}], {delay: 3120, duration: 850, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards'}));
     an('.gift', [{transform: 'translate(-50%,-70px) scale(.94)', opacity: 0}, {transform: 'translate(-50%,6px)', opacity: 1, offset: .75}, {transform: 'translate(-50%,0)', opacity: 1}], 4350, 650);
     open.anims = A; size = innerWidth; addEventListener('resize', skip); Promise.all(A.map(a => a.finished)).then(() => el.classList.add('done')).catch(() => {}); if (calm) A.forEach(a => a.finish());
     el.onclick = e => { if (e.target.closest('button,a')) return; if (A.some(a => a.playState !== 'finished')) A.forEach(a => a.finish()); else if (!e.target.closest('.ltr,.gift')) close(); };
   }
-  return {show, close, garland, at: ms => open && open.anims.forEach(a => { a.pause(); a.currentTime = ms; })};
+  return {show, close, garland, mate, at: ms => open && open.anims.forEach(a => { a.pause(); a.currentTime = ms; })};
 })();

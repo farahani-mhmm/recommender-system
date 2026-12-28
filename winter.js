@@ -95,14 +95,7 @@ const Winter = (() => {
     fit(); makeBed(o.bed, {small: false});
   }
   let prev = 0;
-  function track(p) { const f = Math.min(prev, p) === p ? p : prev, h = v => `right:${2 + v * 92}%;width:${16 + 16 * v}px;height:${16 + 16 * v}px`; return {html: `<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}" aria-label="پیشرفت این مرحله"><i class="trail" style="width:${2 + f * 92}%"></i><div class="ball" style="${h(f)}"><svg style="display:none"></svg>${ball()}</div></div>`,
+  function track(p) { const f = Math.min(prev, p) === p ? p : prev, h = v => `right:${2 + v * 92}%;width:${16 + 16 * v}px;height:${16 + 16 * v}px`; return {html: `<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}" aria-label="پیشرفت کل کار"><u style="right:25%"></u><u style="right:48%"></u><u style="right:71%"></u><i class="trail" style="width:${2 + f * 92}%"></i><div class="ball" style="${h(f)}"><svg style="display:none"></svg>${ball()}</div></div>`,
     go() { const t = document.querySelector('.track'); if (!t) return; const b = t.querySelector('.ball'), s = b.lastElementChild; s.style.transform = `rotate(${-f * 1500}deg)`; t.offsetWidth; t.querySelector('.trail').style.width = 2 + p * 92 + '%'; b.style.cssText = h(p); s.style.transform = `rotate(${-p * 1500}deg)`; prev = p; }}; }
-  // the snowman gets one more piece at each milestone (1..4)
-  function man(n) {
-    const g = 'm' + uid++, c = (y, r) => `<circle cx="85" cy="${y}" r="${r}" fill="url(#${g})" stroke="#b5cbe6" stroke-width="1.5"/>`;
-    const part = [c(150, 40), c(94, 29) + '<g fill="#18243a"><circle cx="85" cy="88" r="2.600"/><circle cx="85" cy="101" r="2.600"/></g><path d="M57 92 30 74m8 5-3-11M113 92l27-16m-8 5 2-11" stroke="#6b4a35" stroke-width="3.500" stroke-linecap="round" fill="none"/>', c(52, 21) + '<circle cx="78" cy="48" r="2.600" fill="#18243a"/><circle cx="92" cy="48" r="2.600" fill="#18243a"/><path d="M84 53l-17 5 17 2z" fill="#e58a2c"/><path d="M79 63q7 4 13-1" stroke="#18243a" stroke-width="2" fill="none" stroke-linecap="round"/>',
-      '<path d="M66 69q19 10 38 0l1 8q-20 10-40 0z" fill="#b8283f"/><path d="M96 76l9 27-10 3-7-28z" fill="#95203a"/><path d="M62 37q-1-24 23-24t23 24z" fill="#23508c"/><rect x="59" y="33" width="52" height="9" rx="4.500" fill="#f0c14b"/><circle cx="85" cy="11" r="6" fill="#f0c14b"/>'];
-    return `<svg class="man" viewBox="0 0 170 200" aria-hidden="true"><defs><radialGradient id="${g}" cx=".36" cy=".3" r=".8"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#bfd4ee"/></radialGradient></defs><ellipse cx="85" cy="190" rx="72" ry="8" fill="#dbe7f6"/>${part.slice(0, n).map((p, i) => `<g class="${i === n - 1 ? 'new' : ''}">${p}</g>`).join('')}</svg>`;
-  }
-  return {btn, toggle, ball, cap, scene, track, man, bed: (el, small) => makeBed(el, {small})};
+  return {btn, toggle, ball, cap, scene, track, bed: (el, small) => makeBed(el, {small})};
 })();
