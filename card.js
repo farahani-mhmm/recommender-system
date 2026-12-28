@@ -41,24 +41,33 @@ const Mail = (() => {
     if (open) return; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('div');
     el.id = 'mail'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'نامه');
     el.innerHTML = `<button class="x" aria-label="بستن نامه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="st0"><div class="envl">${back}${flap(true)}</div><div class="ltr">${garland()}<div class="tx"></div><div class="play">${mate()}<button class="go" id="play">شروع</button><p>تم برفی و زمستونی از <bdi>Claude Code</bdi> عزیز</p></div></div><div class="envf">${front}${flap(false)}</div><div class="gift">${scene()}<b>۱۰ پیشنهاد فیلم برای شما</b><span class="tm"><button>شرایط</button></span></div></div>`;
-    text.trim().split(/\n\s*\n/).forEach(t => { const p = document.createElement('p'); t.trim().split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/).forEach(x => { const m = x.match(/^\[([^\]]+)\]\((.+)\)$/); if (!m) return p.append(x); const a = document.createElement('a'); a.href = m[2]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m[1]; p.append(a); }); el.querySelector('.tx').append(p); });
+    // "+++ title" opens a foldable part of the letter and "+++" closes it
+    let into = el.querySelector('.tx');
+    text.trim().split(/\n\s*\n/).forEach(t => {
+      const f = t.trim().match(/^\+\+\+ ?(.*)$/);
+      if (f && f[1]) { const d = document.createElement('details'), h = document.createElement('summary'); h.textContent = f[1]; d.append(h); into.append(d); into = d; return; }
+      if (f) { into = el.querySelector('.tx'); return; }
+      const p = document.createElement('p'); t.trim().split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/).forEach(x => { const m = x.match(/^\[([^\]]+)\]\((.+)\)$/); if (!m) return p.append(x); const a = document.createElement('a'); a.href = m[2]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m[1]; p.append(a); }); into.append(p);
+    });
     document.body.append(el); document.body.classList.add('mail-on'); const q = s => el.querySelector(s), key = e => { if (e.key === 'Escape') close(); };
     open = {el, key, done}; addEventListener('keydown', key); q('.x').onclick = close; q('.tm button').onclick = () => { close(); terms && terms(); }; q('#play').onclick = () => { q('#play').disabled = true; open.anims.forEach(a => a.finish()); throwing(q('.mate'), el, () => { close(); start && start(); }); }; q('.x').focus({preventScroll: true});
-    const st = q('.st0'), L = q('.ltr'), W = L.offsetWidth, H = L.offsetHeight, foot = q('.play').offsetHeight, ew = W * .816, k = .779, eh = Math.max(ew * .724, (H - foot) * k + 24), top = (H - eh) / 2 + ew * .1;
+    // the envelope keeps the proportions of the picture (735:532, flap 323) and grows with the screen; the letter is only as tall as the envelope until it is out
+    const FLAP = 323 / 735, st = q('.st0'), L = q('.ltr'), W = L.offsetWidth, H = L.offsetHeight, ew = Math.min(innerWidth * .92, innerHeight * .76, 760), eh = ew * 532 / 735, k = ew * .955 / W;
+    const top = (innerHeight - eh - ew * FLAP) / 2 + ew * FLAP - st.getBoundingClientRect().top, cut = Math.max(0, H - (eh - 24) / k);
     st.style.setProperty('--ew', ew + 'px'); st.style.setProperty('--eh', eh + 'px'); st.style.setProperty('--et', top + 'px');
     const y = t => top + t - H * (1 - k) / 2, A = []; // y(t): letter shift that puts its top edge t px below the envelope's edge
     const an = (s, f, delay, duration, easing = 'cubic-bezier(.4,0,.2,1)') => A.push(q(s).animate(f, {delay, duration, easing, fill: 'both'}));
     const far = innerHeight * .8, peek = -ew * .186;
     for (const s of ['.envl', '.envf']) { an(s, [{transform: `translateY(${far}px)`}, {transform: 'none'}], 0, 700, 'cubic-bezier(.2,.8,.3,1)'); }
     an('.fl.out', [{transform: 'scaleY(-1)'}, {transform: 'scaleY(0)'}], 950, 260, 'ease-in'); an('.fl.in', [{transform: 'scaleY(0)'}, {transform: 'scaleY(1)'}], 1210, 300, 'ease-out');
-    an('.ltr', [{transform: `translateY(${far}px) scale(${k})`, offset: 0, easing: 'cubic-bezier(.2,.8,.3,1)'}, {transform: `translateY(${y(12)}px) scale(${k})`, offset: .15}, {transform: `translateY(${y(12)}px) scale(${k})`, offset: .33, easing: 'cubic-bezier(.3,0,.2,1)'}, {transform: `translateY(${y(peek)}px) scale(${k})`, offset: .5}, {transform: `translateY(${y(peek)}px) scale(${k})`, offset: .68, easing: 'cubic-bezier(.4,0,.2,1)'}, {transform: `translateY(${-H * .04}px) scale(.93)`, offset: .86, easing: 'ease-in-out'}, {transform: 'none', offset: 1}], 0, 4600, 'linear');
-    // the start button and the paper below the signature stay hidden until the letter has left the envelope
-    an('.ltr', [{clipPath: `inset(-40px -40px ${foot}px -40px)`}, {clipPath: 'inset(-40px -40px -40px -40px)'}], 3500, 600); an('.play', [{opacity: 0}, {opacity: 1}], 4250, 450);
+    an('.ltr', [{transform: `translateY(${far}px) scale(${k})`, offset: 0, easing: 'cubic-bezier(.2,.8,.3,1)'}, {transform: `translateY(${y(12)}px) scale(${k})`, offset: .15}, {transform: `translateY(${y(12)}px) scale(${k})`, offset: .33, easing: 'cubic-bezier(.3,0,.2,1)'}, {transform: `translateY(${y(peek)}px) scale(${k})`, offset: .5}, {transform: `translateY(${y(peek)}px) scale(${k})`, offset: .68, easing: 'cubic-bezier(.4,0,.2,1)'}, {transform: `translateY(${(y(peek) * .12).toFixed(1)}px) scale(${(k + 2) / 3})`, offset: .86, easing: 'ease-in-out'}, {transform: 'none', offset: 1}], 0, 4600, 'linear');
+    // the letter unrolls, and the start button appears, only after it has left the envelope
+    an('.ltr', [{clipPath: `inset(-40px -40px ${cut}px -40px)`}, {clipPath: 'inset(-40px -40px -40px -40px)'}], 3180, 1050); an('.play', [{opacity: 0}, {opacity: 1}], 4250, 450);
     an('.ltr', [{visibility: 'hidden'}, {visibility: 'visible'}], 1000, 1, 'linear');
     for (const s of ['.envl', '.envf']) A.push(q(s).animate([{transform: 'none', opacity: 1}, {transform: `translateY(${eh * .95}px)`, opacity: 0}], {delay: 3120, duration: 850, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards'}));
     an('.gift', [{transform: 'translate(-50%,-70px) scale(.94)', opacity: 0}, {transform: 'translate(-50%,6px)', opacity: 1, offset: .75}, {transform: 'translate(-50%,0)', opacity: 1}], 4350, 650);
     open.anims = A; size = innerWidth; addEventListener('resize', skip); Promise.all(A.map(a => a.finished)).then(() => el.classList.add('done')).catch(() => {}); if (calm) A.forEach(a => a.finish());
-    el.onclick = e => { if (e.target.closest('button,a')) return; if (A.some(a => a.playState !== 'finished')) A.forEach(a => a.finish()); else if (!e.target.closest('.ltr,.gift')) close(); };
+    el.onclick = e => { if (e.target.closest('button,a,summary')) return; if (A.some(a => a.playState !== 'finished')) A.forEach(a => a.finish()); else if (!e.target.closest('.ltr,.gift')) close(); };
   }
   return {show, close, garland, mate, at: ms => open && open.anims.forEach(a => { a.pause(); a.currentTime = ms; })};
 })();
